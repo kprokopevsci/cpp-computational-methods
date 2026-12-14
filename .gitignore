@@ -1,0 +1,27 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.d
+*.out
+*.exe
+*.app
+*.a
+*.so
+*.dylib
+*.dSYM/
+
+# Generated simulation outputs and plots
+output/
+*.txt
+*.jpeg
+*.jpg
+*.png
+*.gif
+
+# OS and IDE files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
