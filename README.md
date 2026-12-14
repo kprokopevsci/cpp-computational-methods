@@ -1,6 +1,10 @@
 # C++ Computational Methods for PDEs
 
+[![Build and Sanitizer CI](https://github.com/kprokopevsci/cpp-computational-methods/actions/workflows/ci.yml/badge.svg)](https://github.com/kprokopevsci/cpp-computational-methods/actions/workflows/ci.yml)
+
 A standalone C++17 collection of finite-difference numerical solvers for canonical hyperbolic, parabolic, and elliptic partial differential equations in computational physics and aeromechanics. Built with zero external dependencies using the C++17 standard library.
+
+> **Archival note:** These programs originated as computational physics / aeromechanics coursework solvers and have been cleaned for cross-platform C++17 portability, warning-free compilation, and sanitizer hygiene while preserving the original numerical algorithms and memory layouts intact.
 
 ## Implemented Methods
 
@@ -11,7 +15,19 @@ A standalone C++17 collection of finite-difference numerical solvers for canonic
 | `03_heat_2d_lod/` | 2D Transient Heat Equation: $\partial_t u = k(\partial_{xx} u + \partial_{yy} u)$ on $[0, 1]^2 \times [0, 1]$ | Locally One-Dimensional (LOD) fractional-step implicit splitting + Thomas tridiagonal algorithm | Unconditionally stable directional sweeps with precomputed elimination pivots |
 | `04_poisson_2d_iterative/` | 2D Elliptic Poisson Equation: $\Delta u = f(x, y)$ on $[0, \pi]^2$ with Dirichlet BCs | Jacobi, 5-point Gauss-Seidel, Successive Over-Relaxation (SOR), Compact 9-point Gauss-Seidel | $O(h^2)$ vs. $O(h^4)$ Mehrstellenverfahren convergence & optimal $\omega$ sweep |
 
-## Build Instructions
+## Sample Results
+
+### Quasi-1D de Laval Nozzle — Normal Shock Capturing (`02_nozzle_euler_1d`)
+Comparison of numerical dissipation (1-step & 2-step Lax-Friedrichs), post-shock dispersion oscillations (unsmoothed MacCormack), and Lapidus artificial-viscosity damping ($\chi = 0.25$) on a $N = 256$ grid:
+
+![Quasi-1D de Laval nozzle normal-shock Mach number and density comparison](docs/figures/nozzle_shock_comparison.svg)
+
+### 2D Elliptic Poisson Equation — Order of Accuracy & SOR Tuning (`04_poisson_2d_iterative`)
+Log-log $L_\infty$ error convergence demonstrating $O(h^2)$ vs. $O(h^4)$ accuracy (5-point vs. compact 9-point Gauss-Seidel up to the $10^{-9}$ solver tolerance floor) alongside the SOR relaxation factor sweep on $N = M = 32$:
+
+![2D Poisson grid convergence and SOR relaxation sweep](docs/figures/poisson_convergence_sor.svg)
+
+## Build & Verification
 
 Requires a C++17 compiler (`clang++` or `g++`) and `make` on macOS or Linux.
 
@@ -21,6 +37,12 @@ make
 
 # Or build with GCC on Linux
 CXX=g++ make
+
+# Build and run smoke tests across all 4 solver modules
+make test
+
+# Build and run smoke tests under AddressSanitizer + UndefinedBehaviorSanitizer
+make test-sanitize
 
 # Remove build artifacts
 make clean
@@ -42,8 +64,10 @@ make clean
 # Run all 4 schemes over 5 grid levels (N = 16, 64, 256, 1024, 4096) for both smooth and shock regimes
 # Outputs are written to output/smooth/, output/shock/, and output/Error.txt
 ./build/nozzle_euler_1d
+
+# Optional: limit refinement levels for a fast run (e.g., levels = 3 -> N = 16, 64, 256)
+./build/nozzle_euler_1d 3
 ```
-*(Note: the finest grid level `N = 4096` marches up to steady state for all 4 schemes and takes significant runtime.)*
 
 ### 3. 2D Transient Heat Equation (LOD / Thomas Algorithm)
 ```bash

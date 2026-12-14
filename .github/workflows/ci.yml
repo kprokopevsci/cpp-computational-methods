@@ -1,0 +1,36 @@
+name: Build and Sanitizer CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }} (${{ matrix.cxx }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cxx: g++
+            run_sanitizers: true
+          - os: ubuntu-latest
+            cxx: clang++
+            run_sanitizers: true
+          - os: macos-latest
+            cxx: clang++
+            run_sanitizers: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run smoke tests (-O2 -Wall -Wextra -Werror)
+        run: |
+          make CXX=${{ matrix.cxx }} CXXFLAGS="-std=c++17 -O2 -Wall -Wextra -Werror" test
+
+      - name: Build and run smoke tests with ASan + UBSan
+        if: matrix.run_sanitizers
+        run: |
+          make CXX=${{ matrix.cxx }} test-sanitize

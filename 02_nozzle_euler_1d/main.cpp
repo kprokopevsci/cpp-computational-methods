@@ -5,11 +5,17 @@
 /// Nozzle geometry (dimensionless, x in [0, 1]):
 ///   A(x) = A_star + (1 - A_star) * (1 - x / x_star)^2,  x_star = 0.5, A_star = 0.5.
 ///
+/// Usage:
+///   ./nozzle_euler_1d [levels]
+///   levels : Optional number of grid refinement levels (default: 5, giving
+///            N = 16, 64, 256, 1024, 4096).
+///
 /// Outputs (automatically created under ./output/):
 ///   - output/Error.txt                : Throat density error vs. N for all 4 schemes and both regimes.
 ///   - output/smooth/<scheme>_<N>.txt  : Steady-state profiles (x, rho, u, p, Mach) for supersonic expansion.
 ///   - output/shock/<scheme>_<N>.txt   : Steady-state profiles for transonic normal-shock flow.
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -45,8 +51,19 @@ double dA(double x)
     return -2. * (1. - A_star) * (1. - x / x_star) / x_star;
 }
 
-int main()
+int main(int argc, const char *argv[])
 {
+    int max_levels = 5;
+    if (argc > 1)
+    {
+        max_levels = std::atoi(argv[1]);
+        if (max_levels <= 0)
+        {
+            std::cerr << "Error: refinement levels must be a positive integer." << std::endl;
+            return 1;
+        }
+    }
+
     std::filesystem::create_directories("output/smooth");
     std::filesystem::create_directories("output/shock");
 
@@ -63,7 +80,7 @@ int main()
         return 1;
     }
 
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < max_levels; i++)
     {
         std::cout << "Refinement level " << i << " (N = " << N << ")" << std::endl;
         one_step_LaxFriedrich_Solver oLFS(*A, *dA, N, x_l, x_r, dt, L, R1);

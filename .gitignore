@@ -18,6 +18,7 @@ output/
 *.jpg
 *.png
 *.gif
+!docs/figures/**
 
 # OS and IDE files
 .DS_Store
