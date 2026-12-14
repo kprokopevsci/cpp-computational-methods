@@ -26,3 +26,4 @@ output/
 .idea/
 *.swp
 *~
+*.code-workspace
